@@ -3,8 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, CalendarDays, GraduationCap } from 'lucide-react'
 import { Brand } from '../components/AuthPage.jsx'
 import { UserDataContext } from '../context/UserDataContext.js'
-
-const API_BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
+import { API_BASE_URL } from '../config/api.js'
 
 function getLocalDateTimeMinimum() {
   const date = new Date()

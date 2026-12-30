@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
+import { API_BASE_URL } from '../config/api.js'
 
-const API_BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 const refreshRequests = new Map()
 
 export class AuthApiError extends Error {

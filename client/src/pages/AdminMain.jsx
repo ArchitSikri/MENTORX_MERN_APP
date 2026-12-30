@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { io } from 'socket.io-client'
 import { Check, Code2, FileText, LogOut, RefreshCw, ShieldCheck, X } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
+import { API_BASE_URL } from '../config/api.js'
 
-const API_BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 const documents = [
   { field: 'Adhar_Card', label: 'Aadhaar card' },
   { field: 'qualificationCertificate', label: 'Qualification certificate' }

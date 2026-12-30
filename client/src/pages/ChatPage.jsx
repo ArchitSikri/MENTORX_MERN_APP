@@ -4,8 +4,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Brand } from '../components/AuthPage.jsx'
 import { MentorDataContext } from '../context/MentorDataContext.js'
 import { UserDataContext } from '../context/UserDataContext.js'
+import { API_BASE_URL } from '../config/api.js'
 
-const API_BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 const allowedImageTypes = new Set([
   'image/jpeg',
   'image/png',

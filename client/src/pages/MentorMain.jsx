@@ -2,8 +2,7 @@ import { useCallback, useContext, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Brand } from '../components/AuthPage.jsx'
 import { MentorDataContext } from '../context/MentorDataContext.js'
-
-const API_BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
+import { API_BASE_URL } from '../config/api.js'
 
 async function request(path, { method = 'GET', body, token } = {}) {
   const response = await fetch(`${API_BASE_URL}${path}`, {

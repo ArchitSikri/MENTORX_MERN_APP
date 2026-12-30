@@ -3,8 +3,7 @@ import { ArrowLeft, ArrowRight, Camera, Wallet } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { Brand } from '../components/AuthPage.jsx'
 import { UserDataContext } from '../context/UserDataContext.js'
-
-const API_BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
+import { API_BASE_URL } from '../config/api.js'
 
 async function apiRequest(path, { method = 'GET', body, token } = {}) {
   const headers = new Headers({ Authorization: `Bearer ${token}` })
