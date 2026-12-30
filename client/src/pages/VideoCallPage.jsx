@@ -45,6 +45,7 @@ export default function VideoCallPage({ role }) {
   const zegoRef = useRef(null)
   const joiningRef = useRef(false)
   const leavingRef = useRef(false)
+  const joinedAtRef = useRef(0)
   const authPath = role === 'mentor' ? '/api/mentor/auth' : '/api/user/auth'
   const callPath = `${authPath}/appointments/${appointmentId}/call`
   const chatPath = `/${role === 'mentor' ? 'mentor' : 'student'}/chat/${appointmentId}`
@@ -68,8 +69,12 @@ export default function VideoCallPage({ role }) {
   useEffect(() => {
     let active = true
     let loading = false
+    let joinFrameId = null
     let superBoardManager
     let superBoardErrorListener
+    joiningRef.current = false
+    leavingRef.current = false
+    joinedAtRef.current = 0
 
     const syncCall = async () => {
       if (!active || loading || leavingRef.current) return
@@ -131,18 +136,35 @@ export default function VideoCallPage({ role }) {
         const zego = ZegoUIKitPrebuilt.create(kitToken)
         zego.addPlugins({ ZegoSuperBoardManager })
         zegoRef.current = zego
-        zego.joinRoom({
-          container: containerRef.current,
-          maxUsers: 2,
-          scenario: { mode: ZegoUIKitPrebuilt.VideoConference },
-          showPreJoinView: false,
-          showScreenSharingButton: role === 'mentor',
-          whiteboardConfig: {
-            showCreateAndCloseButton: role === 'mentor'
-          },
-          onLeaveRoom: () => {
-            if (active) void leaveCall()
-          }
+        joinFrameId = window.requestAnimationFrame(() => {
+          if (!active || leavingRef.current) return
+          joinedAtRef.current = Date.now()
+          zego.joinRoom({
+            container: containerRef.current,
+            maxUsers: 2,
+            scenario: { mode: ZegoUIKitPrebuilt.VideoConference },
+            showPreJoinView: false,
+            showScreenSharingButton: role === 'mentor',
+            showLeavingView: false,
+            showLeaveRoomConfirmDialog: false,
+            whiteboardConfig: {
+              showCreateAndCloseButton: role === 'mentor'
+            },
+            onJoinRoom: () => {
+              if (!active) return
+              joinedAtRef.current = Date.now()
+              setCallState('in-call')
+            },
+            onLeaveRoom: () => {
+              if (!active || leavingRef.current) return
+              if (Date.now() - joinedAtRef.current < 10000) return
+              void leaveCall()
+            },
+            onReturnToHomeScreenClicked: () => {
+              if (active) navigate(chatPath, { replace: true })
+            }
+          })
+          joiningRef.current = false
         })
         setCallState('in-call')
       } catch (requestError) {
@@ -163,6 +185,9 @@ export default function VideoCallPage({ role }) {
     return () => {
       active = false
       window.clearInterval(intervalId)
+      if (joinFrameId) window.cancelAnimationFrame(joinFrameId)
+      joiningRef.current = false
+      leavingRef.current = true
       if (superBoardManager && superBoardErrorListener) {
         superBoardManager.off('error', superBoardErrorListener)
       }

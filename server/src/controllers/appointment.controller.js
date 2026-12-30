@@ -509,8 +509,17 @@ export async function endAppointmentVideoCall(req, res) {
         return res.status(400).json({ message: 'Invalid call ID' });
     }
 
+    const existingCall = await VideoCall.findOne({
+        _id: callId,
+        appointment: appointment._id,
+        status: 'ENDED'
+    }).lean();
+    if (existingCall) {
+        return res.status(200).json({ call: existingCall });
+    }
+
     const call = await VideoCall.findOneAndUpdate(
-        { _id: callId, appointment: appointment._id, status: 'ACCEPTED' },
+        { _id: callId, appointment: appointment._id, status: { $in: ['PENDING', 'ACCEPTED'] } },
         { $set: { status: 'ENDED' } },
         { new: true }
     );
